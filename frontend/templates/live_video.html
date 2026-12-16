@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -8,44 +9,68 @@
     <title>Live Face Mask Detection</title>
 
     <style>
+        * {
+            box-sizing: border-box;
+        }
+
         body {
             font-family: Arial, sans-serif;
             background: #f4f6f9;
             text-align: center;
-            padding: 30px;
+            padding: 25px 15px;
+            margin: 0;
+            color: #222;
         }
 
         h1 {
             color: #222;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 25px;
         }
 
         .video-container {
             margin: 25px auto;
-            max-width: 720px;
+            max-width: 750px;
             background: #fff;
-            padding: 15px;
-            border-radius: 12px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+            padding: 20px;
+            border-radius: 14px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.12);
         }
 
-        /* Video area */
         .camera-box {
             position: relative;
             width: 100%;
-            height: 250px;
+            aspect-ratio: 4 / 3;
             background: #222;
-            border-radius: 8px;
+            border-radius: 10px;
             overflow: hidden;
         }
 
         #video {
+            position: absolute;
             width: 100%;
             height: 100%;
             object-fit: contain;
             display: none;
+            transform: scaleX(-1);
         }
 
-        /* Creative placeholder */
+        #overlay {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        #capture {
+            display: none;
+        }
+
         #cameraPlaceholder {
             width: 100%;
             height: 100%;
@@ -55,7 +80,6 @@
             align-items: center;
             color: white;
             background: linear-gradient(135deg, #667eea, #764ba2);
-            box-sizing: border-box;
             padding: 15px;
         }
 
@@ -87,12 +111,18 @@
         button, a {
             padding: 12px 22px;
             border: none;
-            border-radius: 6px;
+            border-radius: 7px;
             color: white;
             text-decoration: none;
             cursor: pointer;
             font-size: 15px;
             margin: 8px;
+            display: inline-block;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
         }
 
         .start {
@@ -109,8 +139,38 @@
 
         #status {
             font-weight: bold;
-            margin: 15px;
+            margin: 18px 0;
             color: #555;
+        }
+
+        #summary {
+            background: #f1f5f9;
+            padding: 14px;
+            border-radius: 8px;
+            margin: 15px 0;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .info {
+            font-size: 13px;
+            color: #777;
+            margin-top: 18px;
+        }
+
+        @media (max-width: 500px) {
+            .video-container {
+                padding: 12px;
+            }
+
+            #cameraPlaceholder h2 {
+                font-size: 19px;
+            }
+
+            button, a {
+                padding: 11px 15px;
+                font-size: 14px;
+            }
         }
 
     </style>
@@ -121,18 +181,26 @@
 
     <h1>Live Face Mask Detection</h1>
 
-    <p>
-        Real-time face mask detection using your webcam.
+    <p class="subtitle">
+        Real-time face mask detection using AI and your webcam.
     </p>
 
     <div class="video-container">
 
-        <!-- Camera display area -->
+        <!-- Camera display -->
         <div class="camera-box">
 
-            <img id="video" alt="Live webcam stream">
+            <video
+                id="video"
+                autoplay
+                playsinline
+                muted>
+            </video>
 
-            <!-- Placeholder screen -->
+            <!-- AI detection overlay -->
+            <canvas id="overlay"></canvas>
+
+            <!-- Camera placeholder -->
             <div id="cameraPlaceholder">
 
                 <div class="camera-emoji">😴📸</div>
@@ -147,74 +215,379 @@
 
         </div>
 
+        <!-- Hidden frame capture canvas -->
+        <canvas id="capture"></canvas>
+
+        <!-- Status -->
         <p id="status">Camera stopped</p>
 
-        <button class="start" onclick="startCamera()">
-            Start Camera
+        <!-- Detection summary -->
+        <div id="summary">
+            No detection results yet.
+        </div>
+
+        <!-- Controls -->
+        <button
+            class="start"
+            id="startBtn"
+            onclick="startCamera()">
+            ▶ Start Camera
         </button>
 
-        <button class="stop" onclick="stopCamera()">
-            Stop Camera
+        <button
+            class="stop"
+            id="stopBtn"
+            onclick="stopCamera()"
+            disabled>
+            ■ Stop Camera
         </button>
 
         <br>
 
         <a href="/" class="home">
-            Back to Home
+            ← Back to Home
         </a>
+
+        <p class="info">
+            Allow camera permission when your browser asks.
+            Your webcam is accessed by your browser.
+        </p>
 
     </div>
 
+
     <script>
+
+        // ======================================
+        // 1. HTML ELEMENTS
+        // ======================================
 
         const video = document.getElementById("video");
 
+        const overlay = document.getElementById("overlay");
+
+        const capture = document.getElementById("capture");
+
+        const ctx = overlay.getContext("2d");
+
+        const captureCtx = capture.getContext("2d");
+
         const statusText = document.getElementById("status");
+
+        const summary = document.getElementById("summary");
 
         const placeholder = document.getElementById("cameraPlaceholder");
 
-        function startCamera() {
+        const startBtn = document.getElementById("startBtn");
 
-            statusText.innerText = "Camera starting...";
+        const stopBtn = document.getElementById("stopBtn");
 
-            placeholder.style.display = "none";
 
-            video.style.display = "block";
+        // ======================================
+        // 2. CAMERA VARIABLES
+        // ======================================
 
-            video.src = "/video_feed?t=" + Date.now();
+        let stream = null;
 
-            // Check whether video feed loads
-            video.onload = function() {
+        let running = false;
 
-                statusText.innerText = "Live detection running";
+        let requestInProgress = false;
 
-            };
+        let sessionId = 0;
 
-            // If video feed fails
-            video.onerror = function() {
 
-                video.style.display = "none";
+        // ======================================
+        // 3. START CAMERA
+        // ======================================
 
-                placeholder.style.display = "flex";
+        async function startCamera() {
 
-                statusText.innerText = "Unable to start camera";
+            if (running) return;
+
+            try {
+
+                statusText.textContent = "Requesting camera permission...";
+
+                startBtn.disabled = true;
+
+                if (!navigator.mediaDevices ||
+                    !navigator.mediaDevices.getUserMedia) {
+
+                    throw new Error(
+                        "Camera requires HTTPS or localhost."
+                    );
+
+                }
+
+                stream = await navigator.mediaDevices.getUserMedia({
+
+                    video: {
+                        facingMode: "user",
+                        width: { ideal: 640 },
+                        height: { ideal: 480 }
+                    },
+
+                    audio: false
+
+                });
+
+                video.srcObject = stream;
+
+                await video.play();
+
+                // Configure canvas dimensions
+                overlay.width = video.videoWidth;
+                overlay.height = video.videoHeight;
+
+                capture.width = video.videoWidth;
+                capture.height = video.videoHeight;
+
+                placeholder.style.display = "none";
+
+                video.style.display = "block";
+
+                running = true;
+
+                requestInProgress = false;
+
+                sessionId++;
+
+                startBtn.disabled = true;
+
+                stopBtn.disabled = false;
+
+                statusText.textContent = "Live detection starting...";
+
+                // Start AI detection loop
+                detectLoop(sessionId);
+
+            }
+
+            catch (error) {
+
+                stopCamera();
+
+                statusText.textContent =
+                    "Camera error: " + error.message;
 
                 placeholder.innerHTML = `
                     <div class="camera-emoji">😕</div>
-                    <h2>Oops! Camera not available</h2>
-                    <p>Please check your camera and try again.</p>
-                    <p>We'll be waiting! 👋</p>
+                    <h2>Camera unavailable</h2>
+                    <p>Please allow camera access and try again.</p>
                 `;
 
-            };
+            }
 
         }
 
+
+        // ======================================
+        // 4. CAPTURE AND SEND FRAMES
+        // ======================================
+
+        async function detectLoop(currentSession) {
+
+            while (running && currentSession === sessionId) {
+
+                if (!requestInProgress &&
+                    video.readyState >= 2) {
+
+                    requestInProgress = true;
+
+                    try {
+
+                        // Capture webcam frame
+                        captureCtx.drawImage(
+                            video,
+                            0,
+                            0,
+                            capture.width,
+                            capture.height
+                        );
+
+                        // Convert frame to JPEG
+                        const blob = await new Promise(resolve => {
+
+                            capture.toBlob(
+                                resolve,
+                                "image/jpeg",
+                                0.75
+                            );
+
+                        });
+
+                        if (!blob) {
+                            throw new Error("Unable to capture frame.");
+                        }
+
+                        if (!running || currentSession !== sessionId) {
+                            break;
+                        }
+
+                        const formData = new FormData();
+
+                        formData.append(
+                            "image",
+                            blob,
+                            "webcam.jpg"
+                        );
+
+                        // Send frame to Flask API
+                        const response = await fetch("/api/predict", {
+
+                            method: "POST",
+
+                            body: formData
+
+                        });
+
+                        const data = await response.json();
+
+                        if (!response.ok) {
+
+                            throw new Error(
+                                data.error || "Prediction failed."
+                            );
+
+                        }
+
+                        if (!running || currentSession !== sessionId) {
+                            break;
+                        }
+
+                        // Display annotated result
+                        await displayResult(data);
+
+                        statusText.textContent =
+                            `Live detection running | ${data.detections.length} face(s) detected`;
+
+                        // Update detection summary
+                        if (data.detections.length > 0) {
+
+                            summary.textContent =
+                                data.detections.map(item =>
+                                    `${item.label} (${item.confidence}%)`
+                                ).join(" | ");
+
+                        }
+
+                        else {
+
+                            summary.textContent =
+                                "No faces detected.";
+
+                        }
+
+                    }
+
+                    catch (error) {
+
+                        if (running && currentSession === sessionId) {
+
+                            statusText.textContent =
+                                "Detection error: " + error.message;
+
+                        }
+
+                    }
+
+                    finally {
+
+                        requestInProgress = false;
+
+                    }
+
+                }
+
+                // Control request frequency
+                await new Promise(resolve =>
+                    setTimeout(resolve, 500)
+                );
+
+            }
+
+        }
+
+
+        // ======================================
+        // 5. DISPLAY AI DETECTION RESULT
+        // ======================================
+
+        async function displayResult(data) {
+
+            const image = new Image();
+
+            await new Promise((resolve, reject) => {
+
+                image.onload = resolve;
+
+                image.onerror = reject;
+
+                image.src = data.image;
+
+            });
+
+            ctx.clearRect(
+                0,
+                0,
+                overlay.width,
+                overlay.height
+            );
+
+            // Mirror annotated frame
+            ctx.save();
+
+            ctx.translate(overlay.width, 0);
+
+            ctx.scale(-1, 1);
+
+            ctx.drawImage(
+                image,
+                0,
+                0,
+                overlay.width,
+                overlay.height
+            );
+
+            ctx.restore();
+
+        }
+
+
+        // ======================================
+        // 6. STOP CAMERA
+        // ======================================
+
         function stopCamera() {
 
-            video.src = "";
+            running = false;
+
+            sessionId++;
+
+            requestInProgress = false;
+
+            // Stop all camera tracks
+            if (stream) {
+
+                stream.getTracks().forEach(track => {
+                    track.stop();
+                });
+
+                stream = null;
+
+            }
+
+            video.srcObject = null;
 
             video.style.display = "none";
+
+            // Clear detection overlay
+            ctx.clearRect(
+                0,
+                0,
+                overlay.width,
+                overlay.height
+            );
 
             placeholder.style.display = "flex";
 
@@ -225,9 +598,23 @@
                 <p>Click "Start Camera" to wake it up. 🚀</p>
             `;
 
-            statusText.innerText = "Camera stopped";
+            startBtn.disabled = false;
+
+            stopBtn.disabled = true;
+
+            statusText.textContent = "Camera stopped";
+
+            summary.textContent = "No detection results yet.";
 
         }
+
+
+        // ======================================
+        // 7. CLEANUP
+        // ======================================
+
+        window.addEventListener("pagehide", stopCamera);
+
 
     </script>
 
