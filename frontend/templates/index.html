@@ -1,0 +1,192 @@
+
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>FaceMaskCheck</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='styles.css') }}">
+
+    <style>
+        .feature-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-top: 25px;
+        }
+
+        .feature-link {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 22px 15px;
+            border: 1px solid #dce2ea;
+            border-radius: 12px;
+            text-decoration: none;
+            color: inherit;
+            background: #ffffff;
+            transition: 0.2s ease;
+        }
+
+        .feature-link:hover {
+            border-color: #2563eb;
+            transform: translateY(-3px);
+        }
+
+        .feature-icon {
+            font-size: 30px;
+        }
+
+        .feature-link strong {
+            font-size: 16px;
+        }
+
+        .feature-link span:last-child {
+            font-size: 13px;
+            color: #777;
+            text-align: center;
+        }
+
+        @media (max-width: 500px) {
+            .feature-options {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+
+</head>
+
+<body>
+
+<main class="shell">
+
+    <header>
+
+        <p class="eyebrow">AI VISION TOOL</p>
+
+        <h1>FaceMaskCheck</h1>
+
+        <p class="intro">
+            Detect whether people are wearing face masks
+            using Artificial Intelligence.
+        </p>
+
+    </header>
+
+
+    <!-- IMAGE DETECTION -->
+
+    <section class="card">
+
+        <h2>Image Detection</h2>
+
+        <p>Upload a photo to analyze face masks.</p>
+
+        <form id="upload-form">
+
+            
+            <label class="dropzone" for="image-input" id="dropzone">
+
+                <span class="icon">↑</span>
+
+                <strong id="upload-title">Choose an image</strong>
+
+                <span id="file-name">
+                    JPG, JPEG, or PNG up to 10 MB
+                </span>
+
+                <input
+                    id="image-input"
+                    name="image"
+                    type="file"
+                    accept="image/jpeg,image/png,image/jpg"
+                    required
+                >
+
+            </label>
+
+
+            <button type="submit">
+                Analyze Image
+            </button>
+
+        </form>
+
+        <p id="status" class="status"></p>
+
+        <div id="result" class="result hidden">
+
+            <img
+                id="result-image"
+                alt="Annotated prediction"
+            >
+
+            <div id="summary"></div>
+
+        </div>
+
+    </section>
+
+
+    <!-- LIVE VIDEO DETECTION -->
+
+    <section class="card">
+
+        <h2>Choose Detection Mode</h2>
+
+        <p>Select how you want to detect face masks.</p>
+
+        <div class="feature-options">
+
+            <!-- IMAGE OPTION -->
+
+            <a href="/" class="feature-link">
+
+                <span class="feature-icon">🖼️</span>
+
+                <strong>Image Detection</strong>
+
+                <span>
+                    Upload an image and detect masks.
+                </span>
+
+            </a>
+
+
+            <!-- LIVE VIDEO OPTION -->
+
+            <a href="/live" class="feature-link">
+
+                <span class="feature-icon">📹</span>
+
+                <strong>Live Webcam Detection</strong>
+
+                <span>
+                    Detect face masks in real time using your webcam.
+                </span>
+
+            </a>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+        Runs locally · Your image is processed by this
+        application and not saved.
+    </footer>
+
+</main>
+
+
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+
+</body>
+</html>

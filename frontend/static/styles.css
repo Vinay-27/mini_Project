@@ -1,0 +1,388 @@
+
+/* =====================================
+   1. GLOBAL STYLES
+===================================== */
+
+:root {
+    font-family: Inter, Segoe UI, sans-serif;
+    color: #172033;
+    background: #f4f7fb;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+}
+
+
+/* =====================================
+   2. MAIN LAYOUT
+===================================== */
+
+.shell {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 72px 22px;
+}
+
+header {
+    text-align: center;
+    margin-bottom: 34px;
+}
+
+.eyebrow {
+    color: #4772e8;
+    font-weight: 700;
+    font-size: 12px;
+    letter-spacing: 2px;
+}
+
+h1 {
+    font-size: 52px;
+    margin: 8px 0;
+    background: linear-gradient(120deg, #2d4bba, #40b9a2);
+    color: transparent;
+    background-clip: text;
+}
+
+.intro {
+    color: #63708a;
+    font-size: 18px;
+}
+
+
+/* =====================================
+   3. CARD DESIGN
+===================================== */
+
+.card {
+    background: white;
+    border-radius: 24px;
+    padding: 28px;
+    margin-bottom: 20px;
+    box-shadow: 0 18px 60px #263b6814;
+}
+
+.card h2 {
+    margin-top: 0;
+    color: #172033;
+}
+
+
+/* =====================================
+   4. IMAGE UPLOAD AREA
+===================================== */
+
+.dropzone {
+    min-height: 190px;
+    border: 2px dashed #c8d2e6;
+    border-radius: 16px;
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 9px;
+
+    color: #75819a;
+    cursor: pointer;
+
+    transition: 0.25s ease;
+}
+
+.dropzone:hover {
+    border-color: #4772e8;
+    background: #f8faff;
+}
+
+.dropzone strong {
+    color: #253353;
+}
+
+.icon {
+    font-size: 34px;
+    color: #4772e8;
+}
+
+.dropzone input {
+    display: none;
+}
+
+
+/* =====================================
+   5. SELECTED IMAGE SUCCESS DESIGN
+===================================== */
+
+.dropzone.file-selected {
+    border: 2px solid #16a34a;
+    background: #f0fdf4;
+}
+
+.dropzone.file-selected:hover {
+    border-color: #15803d;
+    background: #ecfdf5;
+}
+
+.dropzone.file-selected strong {
+    color: #16a34a;
+}
+
+.dropzone.file-selected .icon {
+    color: #16a34a;
+}
+
+#file-name {
+    display: block;
+    max-width: 100%;
+    padding: 0 12px;
+    word-break: break-word;
+    text-align: center;
+}
+
+
+/* =====================================
+   6. BUTTONS
+===================================== */
+
+button {
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    padding: 15px;
+    margin-top: 18px;
+
+    background: #4772e8;
+    color: #fff;
+
+    font-size: 16px;
+    font-weight: 700;
+
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+button:hover {
+    background: #365ed0;
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+
+/* =====================================
+   7. STATUS MESSAGE
+===================================== */
+
+.status {
+    text-align: center;
+    color: #63708a;
+    min-height: 22px;
+    margin-top: 15px;
+}
+
+
+/* =====================================
+   8. IMAGE PREDICTION RESULT
+===================================== */
+
+.result {
+    border-top: 1px solid #edf0f5;
+    padding-top: 20px;
+    margin-top: 20px;
+}
+
+.result img {
+    display: block;
+    width: 100%;
+    border-radius: 14px;
+}
+
+#summary {
+    padding-top: 15px;
+    font-weight: 600;
+    line-height: 1.7;
+}
+
+.hidden {
+    display: none !important;
+}
+
+
+/* =====================================
+   9. DETECTION MODE CARDS
+===================================== */
+
+.feature-options {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 15px;
+    margin-top: 25px;
+}
+
+.feature-link {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+
+    gap: 10px;
+    padding: 22px 15px;
+
+    border: 1px solid #dce2ea;
+    border-radius: 16px;
+
+    text-decoration: none;
+    color: inherit;
+
+    background: #fff;
+    transition: 0.25s ease;
+}
+
+.feature-link:hover {
+    border-color: #4772e8;
+    background: #f8faff;
+    transform: translateY(-3px);
+}
+
+.feature-icon {
+    font-size: 32px;
+}
+
+.feature-link strong {
+    font-size: 16px;
+    text-align: center;
+}
+
+.feature-link span:last-child {
+    font-size: 13px;
+    color: #777;
+    text-align: center;
+    line-height: 1.5;
+}
+
+
+/* =====================================
+   10. LIVE VIDEO DETECTION
+===================================== */
+
+.video-container {
+    margin: 25px auto;
+    max-width: 720px;
+
+    background: #fff;
+    padding: 15px;
+
+    border-radius: 16px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+#video {
+    display: block;
+    width: 100%;
+    min-height: 250px;
+
+    background: #172033;
+    border-radius: 12px;
+
+    object-fit: contain;
+}
+
+#status {
+    text-align: center;
+    font-weight: 600;
+    margin: 15px;
+    color: #63708a;
+}
+
+
+/* =====================================
+   11. LIVE CAMERA BUTTONS
+===================================== */
+
+.start {
+    background: #16a34a;
+}
+
+.start:hover {
+    background: #15803d;
+}
+
+.stop {
+    background: #dc2626;
+}
+
+.stop:hover {
+    background: #b91c1c;
+}
+
+.home {
+    display: inline-block;
+    padding: 12px 22px;
+
+    border-radius: 8px;
+    background: #2563eb;
+
+    color: white;
+    text-decoration: none;
+    text-align: center;
+}
+
+.home:hover {
+    background: #1d4ed8;
+}
+
+
+/* =====================================
+   12. FOOTER
+===================================== */
+
+footer {
+    text-align: center;
+    color: #8993a7;
+    font-size: 13px;
+    margin-top: 22px;
+}
+
+
+/* =====================================
+   13. RESPONSIVE DESIGN
+===================================== */
+
+@media (max-width: 600px) {
+
+    .shell {
+        padding: 35px 15px;
+    }
+
+    h1 {
+        font-size: 40px;
+    }
+
+    .intro {
+        font-size: 16px;
+    }
+
+    .card {
+        padding: 20px;
+        border-radius: 18px;
+    }
+
+    .feature-options {
+        grid-template-columns: 1fr;
+    }
+
+    .dropzone {
+        min-height: 160px;
+    }
+
+    .video-container {
+        padding: 10px;
+    }
+
+}

@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Live Face Mask Detection</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            text-align: center;
+            padding: 30px;
+        }
+
+        h1 {
+            color: #222;
+        }
+
+        .video-container {
+            margin: 25px auto;
+            max-width: 720px;
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+
+        /* Video area */
+        .camera-box {
+            position: relative;
+            width: 100%;
+            height: 250px;
+            background: #222;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            display: none;
+        }
+
+        /* Creative placeholder */
+        #cameraPlaceholder {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            box-sizing: border-box;
+            padding: 15px;
+        }
+
+        .camera-emoji {
+            font-size: 55px;
+            animation: float 2s ease-in-out infinite;
+        }
+
+        #cameraPlaceholder h2 {
+            margin: 10px 0;
+            font-size: 24px;
+        }
+
+        #cameraPlaceholder p {
+            font-size: 14px;
+            margin: 5px;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-12px);
+            }
+        }
+
+        button, a {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            color: white;
+            text-decoration: none;
+            cursor: pointer;
+            font-size: 15px;
+            margin: 8px;
+        }
+
+        .start {
+            background: #16a34a;
+        }
+
+        .stop {
+            background: #dc2626;
+        }
+
+        .home {
+            background: #2563eb;
+        }
+
+        #status {
+            font-weight: bold;
+            margin: 15px;
+            color: #555;
+        }
+
+    </style>
+
+</head>
+
+<body>
+
+    <h1>Live Face Mask Detection</h1>
+
+    <p>
+        Real-time face mask detection using your webcam.
+    </p>
+
+    <div class="video-container">
+
+        <!-- Camera display area -->
+        <div class="camera-box">
+
+            <img id="video" alt="Live webcam stream">
+
+            <!-- Placeholder screen -->
+            <div id="cameraPlaceholder">
+
+                <div class="camera-emoji">😴📸</div>
+
+                <h2>Hey there! 👋</h2>
+
+                <p>Your camera is taking a little nap!</p>
+
+                <p>Click "Start Camera" to wake it up. 🚀</p>
+
+            </div>
+
+        </div>
+
+        <p id="status">Camera stopped</p>
+
+        <button class="start" onclick="startCamera()">
+            Start Camera
+        </button>
+
+        <button class="stop" onclick="stopCamera()">
+            Stop Camera
+        </button>
+
+        <br>
+
+        <a href="/" class="home">
+            Back to Home
+        </a>
+
+    </div>
+
+    <script>
+
+        const video = document.getElementById("video");
+
+        const statusText = document.getElementById("status");
+
+        const placeholder = document.getElementById("cameraPlaceholder");
+
+        function startCamera() {
+
+            statusText.innerText = "Camera starting...";
+
+            placeholder.style.display = "none";
+
+            video.style.display = "block";
+
+            video.src = "/video_feed?t=" + Date.now();
+
+            // Check whether video feed loads
+            video.onload = function() {
+
+                statusText.innerText = "Live detection running";
+
+            };
+
+            // If video feed fails
+            video.onerror = function() {
+
+                video.style.display = "none";
+
+                placeholder.style.display = "flex";
+
+                statusText.innerText = "Unable to start camera";
+
+                placeholder.innerHTML = `
+                    <div class="camera-emoji">😕</div>
+                    <h2>Oops! Camera not available</h2>
+                    <p>Please check your camera and try again.</p>
+                    <p>We'll be waiting! 👋</p>
+                `;
+
+            };
+
+        }
+
+        function stopCamera() {
+
+            video.src = "";
+
+            video.style.display = "none";
+
+            placeholder.style.display = "flex";
+
+            placeholder.innerHTML = `
+                <div class="camera-emoji">😴📸</div>
+                <h2>Hey there! 👋</h2>
+                <p>Your camera is taking a little nap!</p>
+                <p>Click "Start Camera" to wake it up. 🚀</p>
+            `;
+
+            statusText.innerText = "Camera stopped";
+
+        }
+
+    </script>
+
+</body>
+
+</html>
